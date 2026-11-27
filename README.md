@@ -12,7 +12,7 @@ Emil · Andreas · Khalid
 ![Optimisation](https://img.shields.io/badge/Optimisation-Genetic%20Algorithm-7C3AED)
 ![Tests](https://img.shields.io/badge/Tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![Reproducible](https://img.shields.io/badge/Seeds-fixed%20%26%20reproducible-16A34A)
-![Status](https://img.shields.io/badge/Status-Experiments%20done%2C%20report%20in%20progress-F59E0B)
+![Status](https://img.shields.io/badge/Status-Complete-16A34A)
 
 [Result](#main-result) · [Model](#how-the-model-works) · [Quick start](#quick-start) · [Structure](#repository-structure) · [Design](#fair-comparison-design) · [Team](#team)
 
