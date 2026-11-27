@@ -20,6 +20,8 @@ Output
 - figures/*.pdf, *.png  outcome distribution, fitness history,
                         rule weights, epidemic curves
 - printed: overlap between evolved and degree allocations (appendix B)
+- printed: edge coverage, median degree and distinct training
+  allocations (discussion, section 5)
 
 Run: python analysis.py
 """
@@ -457,6 +459,64 @@ def overlap_with_degree(rules):
           f"all nodes {np.mean(everyone):.3f}")
 
 
+def edge_coverage():
+    """
+    Share of all edges that touch an immunised person, on the test
+    networks. Random uses the same allocations as in experiments.py
+    (one per outbreak seed). Also prints the median degree.
+    """
+
+    graphs = create_networks(FULL["test_graph_seeds"], n=N, m=M)
+
+    def covered(G, immunised):
+        hits = sum(1 for u, v in G.edges() if u in immunised or v in immunised)
+        return hits / G.number_of_edges()
+
+    degree_share = [covered(G, degree_policy(G, BUDGET)) for G in graphs]
+    random_share = [
+        covered(G, random_policy(G, BUDGET, seed=seed))
+        for G in graphs
+        for seed in FULL["test_outbreak_seeds"]
+    ]
+    medians = [np.median([k for _, k in G.degree()]) for G in graphs]
+
+    print(f"Edges touching an immunised person: degree "
+          f"{100 * np.mean(degree_share):.0f} % "
+          f"(range {100 * min(degree_share):.0f}-"
+          f"{100 * max(degree_share):.0f} %), random "
+          f"{100 * np.mean(random_share):.0f} %")
+    print(f"Median degree on test networks: {np.mean(medians):.1f} "
+          f"(range {min(medians):.0f}-{max(medians):.0f})")
+
+
+def training_allocations(rules):
+    """
+    How many different immunised sets the 20 final rules produce on the
+    training networks, and whether rules with equal training fitness
+    pick the same people.
+    """
+
+    graphs = create_networks(FULL["train_graph_seeds"], n=N, m=M)
+    by_fitness = defaultdict(set)
+
+    for r in rules:
+        weights = [float(r["w_degree"]), float(r["w_neighbour_degree"]),
+                   float(r["w_clustering"])]
+        allocation = tuple(
+            frozenset(weighted_policy(G, BUDGET, weights)) for G in graphs
+        )
+        by_fitness[float(r["train_fitness"])].add(allocation)
+
+    distinct = {a for sets in by_fitness.values() for a in sets}
+    print(f"Distinct allocations on the training networks: {len(distinct)} "
+          f"from {len(rules)} rules")
+
+    for fitness in sorted(by_fitness):
+        count = sum(1 for r in rules if float(r["train_fitness"]) == fitness)
+        print(f"  training fitness {fitness:.2f}: {count} rules, "
+              f"{len(by_fitness[fitness])} distinct allocation(s)")
+
+
 # ---------- Main ----------
 
 def main():
@@ -517,6 +577,8 @@ def main():
           "results/table4.tex and figures/")
     print()
     overlap_with_degree(rules)
+    edge_coverage()
+    training_allocations(rules)
 
 
 if __name__ == "__main__":
